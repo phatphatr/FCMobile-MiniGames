@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FC Mobile - Cầu thủ bí ẩn</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    padding: 25px 12px;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    color: white;
+    background: linear-gradient(135deg, #071b35, #123e61);
+}
+.container { max-width: 650px; margin: auto; }
+h1 { color: #ffd43b; }
+.game {
+    background: #123b32;
+    border: 4px solid white;
+    border-radius: 15px;
+    padding: 22px 15px;
+    margin-top: 20px;
+}
+.silhouette {
+    font-size: 110px;
+    margin: 15px;
+    filter: grayscale(1);
+    background: #092b25;
+    border-radius: 15px;
+    padding: 15px;
+}
+.hint {
+    background: #092b25;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 10px 0;
+    text-align: left;
+}
+input {
+    width: 90%;
+    max-width: 400px;
+    padding: 13px;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+    margin: 15px 0;
+}
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 5px;
+}
+.check { background: #ffd43b; color: #10243b; }
+.next { background: #38bdf8; color: #082f49; }
+.restart { background: #f87171; color: white; }
+.result {
+    min-height: 30px;
+    color: #ffd43b;
+    font-weight: bold;
+    font-size: 19px;
+    margin: 15px 0;
+}
+.score { color: #ffd43b; font-size: 21px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>⚽ FC MOBILE VN</h1>
+<h2>AI LÀ CẦU THỦ BÍ ẨN?</h2>
+<p>Đọc gợi ý và đoán tên cầu thủ nhé!</p>
+
+<div class="game">
+    <h3 id="question">CÂU HỎI 1/5</h3>
+    <div class="silhouette">⚽ 🏃</div>
+    <div id="hints"></div>
+
+    <input id="answer" type="text"
+        placeholder="Nhập tên cầu thủ...">
+
+    <br>
+    <button class="check" id="checkBtn" onclick="checkAnswer()">Kiểm tra</button>
+    <button class="next" id="nextBtn" onclick="nextQuestion()" disabled>Tiếp theo</button>
+
+    <div class="result" id="result">Bạn đoán được ai?</div>
+    <div class="score">Điểm: <span id="score">0</span>/5</div>
+
+    <button class="restart" onclick="restartGame()">🔄 Chơi lại</button>
+</div>
+</div>
+
+<script>
+const players = [
+{
+    name: "Lionel Messi",
+    answers: ["messi", "lionel messi"],
+    hints: [
+        "Gợi ý 1: Là cầu thủ người Argentina.",
+        "Gợi ý 2: Từng thi đấu cho Barcelona.",
+        "Gợi ý 3: Vô địch World Cup 2022."
+    ]
+},
+{
+    name: "Cristiano Ronaldo",
+    answers: ["ronaldo", "cristiano ronaldo"],
+    hints: [
+        "Gợi ý 1: Là cầu thủ người Bồ Đào Nha.",
+        "Gợi ý 2: Từng thi đấu cho Real Madrid.",
+        "Gợi ý 3: Có biệt danh CR7."
+    ]
+},
+{
+    name: "Neymar",
+    answers: ["neymar", "neymar jr"],
+    hints: [
+        "Gợi ý 1: Là cầu thủ người Brazil.",
+        "Gợi ý 2: Từng thi đấu cho Barcelona và PSG.",
+        "Gợi ý 3: Nổi tiếng với kỹ thuật rê bóng."
+    ]
+},
+{
+    name: "Kylian Mbappe",
+    answers: ["mbappe", "kylian mbappe", "kylian mbappé"],
+    hints: [
+        "Gợi ý 1: Là cầu thủ người Pháp.",
+        "Gợi ý 2: Từng thi đấu cho PSG.",
+        "Gợi ý 3: Vô địch World Cup 2018."
+    ]
+},
+{
+    name: "Erling Haaland",
+    answers: ["haaland", "erling haaland"],
+    hints: [
+        "Gợi ý 1: Là cầu thủ người Na Uy.",
+        "Gợi ý 2: Đang thi đấu cho Manchester City.",
+        "Gợi ý 3: Nổi tiếng với khả năng ghi bàn."
+    ]
+}
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function showQuestion() {
+    document.getElementById("question").textContent =
+        "CÂU HỎI " + (current + 1) + "/5";
+
+    document.getElementById("hints").innerHTML =
+        players[current].hints.map(h =>
+            '<div class="hint">' + h + '</div>'
+        ).join("");
+
+    document.getElementById("answer").value = "";
+    document.getElementById("answer").disabled = false;
+    document.getElementById("result").textContent = "Bạn đoán được ai?";
+    document.getElementById("checkBtn").disabled = false;
+    document.getElementById("nextBtn").disabled = true;
+    answered = false;
+}
+
+function checkAnswer() {
+    if (answered) return;
+
+    const answer = document.getElementById("answer")
+        .value.trim().toLowerCase();
+
+    if (!answer) {
+        document.getElementById("result").textContent =
+            "Bạn hãy nhập tên cầu thủ!";
+        return;
+    }
+
+    answered = true;
+    const correct = players[current].answers.includes(answer);
+
+    if (correct) {
+        score++;
+        document.getElementById("result").textContent =
+            "🎉 Chính xác! Đáp án là " + players[current].name;
+    } else {
+        document.getElementById("result").textContent =
+            "❌ Chưa đúng! Đáp án là " + players[current].name;
+    }
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("answer").disabled = true;
+    document.getElementById("checkBtn").disabled = true;
+
+    if (current < 4) {
+        document.getElementById("nextBtn").disabled = false;
+    } else {
+        document.getElementById("result").textContent +=
+            " 🏆 Hoàn thành! Bạn đạt " + score + "/5 điểm.";
+    }
+}
+
+function nextQuestion() {
+    if (!answered || current >= 4) return;
+    current++;
+    showQuestion();
+}
+
+function restartGame() {
+    current = 0;
+    score = 0;
+    document.getElementById("score").textContent = "0";
+    showQuestion();
+}
+
+showQuestion();
+</script>
+</body>
+</html>
